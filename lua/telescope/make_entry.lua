@@ -772,22 +772,22 @@ function make_entry.gen_from_apropos(opts)
 
   return function(line)
     local keyword, cmd, section, desc = line:match "^((.-)%s*%(([^)]+)%).-)%s+%-%s+(.*)$"
+    if not keyword or not sections[section] then
+      return nil
+    end
     -- apropos might return alternatives for the cmd which are split on `,` and breaks everything else
     -- for example on void linux it will return `alacritty, Alacritty` which will later result in
     -- `man 1 alacritty, Alacritty`. So we just take the first one.
     -- doing this outside of regex because of obvious reasons
     cmd = vim.split(cmd, ",")[1]
-    return keyword
-        and sections[section]
-        and make_entry.set_default_entry_mt({
-          value = cmd,
-          description = desc,
-          ordinal = cmd,
-          display = make_display,
-          section = section,
-          keyword = keyword,
-        }, opts)
-      or nil
+    return make_entry.set_default_entry_mt({
+      value = cmd,
+      description = desc,
+      ordinal = keyword,
+      display = make_display,
+      section = section,
+      keyword = keyword,
+    }, opts)
   end
 end
 
